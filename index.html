@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Para Você — Minha Namorada</title>
+  <style>
+    :root{
+      --bg1:#ffdde1; /* rosa claro */
+      --bg2:#ee9ca7; /* degradê */
+      --accent:#ff6b81;
+      --muted:#6b6b6b;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;align-items:center;justify-content:center;padding:32px;
+    }
+    .card{
+      width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.9));
+      border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.12);overflow:hidden;position:relative;
+    }
+
+    header{
+      display:flex;gap:20px;align-items:center;padding:28px 32px;border-bottom:1px solid rgba(0,0,0,0.04);
+    }
+    .logo{width:72px;height:72px;border-radius:12px;background:var(--glass);display:flex;align-items:center;justify-content:center;font-size:28px}
+    .title{font-size:20px;font-weight:700}
+    .subtitle{color:var(--muted);font-size:13px}
+
+    main{padding:36px 32px;display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+
+    .hero{background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));padding:28px;border-radius:14px;position:relative;overflow:hidden}
+    .typewriter{font-size:28px;font-weight:700;line-height:1.2}
+    .heart{display:inline-block;margin-left:8px;color:var(--accent);transform-origin:center}
+
+    p.lead{color:var(--muted);margin-top:12px}
+
+    .actions{margin-top:18px;display:flex;gap:12px}
+    .btn{padding:10px 16px;border-radius:12px;border:0;font-weight:700;cursor:pointer}
+    .btn-pink{background:var(--accent);color:white;box-shadow:0 6px 18px rgba(255,107,129,0.18)}
+    .btn-white{background:white;color:var(--accent)}
+
+    /* sidebar */
+    aside{padding:18px;background:rgba(255,255,255,0.5);border-radius:12px;height:100%;}
+    .photo{width:100%;height:220px;border-radius:10px;background:linear-gradient(135deg,#fff 0%, rgba(255,255,255,0.6) 100%);display:flex;align-items:center;justify-content:center}
+    .photo img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+
+    .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .card-small{background:white;padding:10px;border-radius:9px;text-align:center}
+
+    footer{padding:18px 32px;border-top:1px solid rgba(0,0,0,0.04);display:flex;justify-content:space-between;align-items:center}
+
+    /* floating hearts */
+    .heart-float{position:absolute;pointer-events:none}
+    .heart-svg{width:36px;height:36px;opacity:0.9}
+
+    /* modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+    .modal.open{opacity:1;pointer-events:auto}
+    .modal-panel{background:white;border-radius:14px;max-width:720px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,0.35)}
+    .close{background:transparent;border:0;font-weight:700;color:var(--muted);cursor:pointer}
+
+    /* typewriter caret */
+    .caret{display:inline-block;width:3px;height:1.2em;background:var(--accent);margin-left:6px;vertical-align:bottom;animation:blink .9s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    /* responsive */
+    @media (max-width:880px){main{grid-template-columns:1fr}aside{order:2}footer{flex-direction:column;gap:12px} .photo{height:180px}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <div class="logo" aria-hidden>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 21s-7-4.35-9-9a6 6 0 0 1 11-3 6 6 0 0 1 11 3c-2 4.65-9 9-9 9z" fill="url(#g)"/>
+          <defs>
+            <linearGradient id="g" x1="0" x2="1">
+              <stop offset="0" stop-color="#ff8da1"/>
+              <stop offset="1" stop-color="#ff6b81"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <div class="title">Só para você</div>
+        <div class="subtitle">Um carinho digital — abra devagar 💌</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="typewriter" id="tw"></div>
+        <div class="caret" id="caret"></div>
+        <p class="lead">Cada palavra aqui foi pensada para lembrar o quanto você é especial. Role ou aperte "Surpresa" para ver algo feito com carinho.</p>
+
+        <div class="actions">
+          <button class="btn btn-pink" id="openSurprise">Abrir surpresa</button>
+          <button class="btn btn-white" id="playMusic"></button>
+        </div>
+
+        <!-- floating hearts -->
+        <div id="heartsContainer"></div>
+      </section>
+
+      <aside>
+        <div class="photo" id="photoArea" title="Clique para trocar a foto">
+          <!-- placeholder SVG image (substitua pela foto dela) -->
+          <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><rect width='100%25' height='100%25' fill='%23ffeef0'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='28' fill='%23ff6b81'>Sua foto aqui</text></svg>" alt="Sua foto aqui">
+        </div>
+
+        <div class="gallery">
+          <div class="card-small">Lembrete 1<br><small class="muted">you are mine</small></div>
+          <div class="card-small">Lembrete 2<br><small class="muted">i wanna you</small></div>
+          <div class="card-small">Lembrete 3<br><small class="muted">you are the most beautiful</small></div>
+          <div class="card-small">Lembrete 4<br><small class="muted">she´s confident</small></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div style="font-size:14px;color:var(--muted)">Feito com ❤️ por você</div>
+      <div>
+        <small style="color:var(--muted)">Dica: clique na foto para substituir por uma sua</small>
+      </div>
+    </footer>
+  </div>
+
+  <!-- modal surpresa -->
+  <div class="modal" id="modal">
+    <div class="modal-panel">
+      <button class="close" id="closeModal">Fechar ✕</button>
+      <h2 style="margin-top:8px">Surpresa</h2>
+      <p style="font-size:18px;line-height:1.4;margin-top:12px">Amor, seu sorriso é meu lugar favorito. 💖</p>
+      <p style="margin-top:12px">Segue um bilhete que você pode salvar:</p>
+      <textarea style="width:100%;height:120px;border-radius:10px;padding:12px;border:1px solid rgba(0,0,0,0.06);resize:none">Meu amor,
+
+Quero que saiba o quanto eu te admiro. Vou cuidar do nosso sorriso todos os dias.
+
+Com todo amor.
+[]</textarea>
+      <div style="margin-top:12px;display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-white" id="downloadNote">Baixar bilhete</button>
+        <button class="btn btn-pink" id="closeModal2">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="music" loop>
+    <source src="" />
+  </audio>
+
+  <script>
+    // --- Typewriter effect ---
+    const messages = [
+      'Para a pessoa que colore meus dias',
+      'Para quem transforma rotina em poesia',
+      'Você — meu lugar favorito'
+    ];
+    const tw = document.getElementById('tw');
+    let mi = 0; // message index
+    let ci = 0; // char index
+    function type(){
+      const msg = messages[mi];
+      if(ci <= msg.length){
+        tw.textContent = msg.slice(0,ci);
+        ci++;
+        setTimeout(type, 80);
+      } else {
+        setTimeout(()=>{ ci=0; mi = (mi+1)%messages.length; setTimeout(type,400); }, 1600);
+      }
+    }
+    type();
+
+    // caret blink (small tweak to ensure visible)
+    document.getElementById('caret').style.height = '1.2em';
+
+    // --- Floating hearts ---
+    const heartsContainer = document.getElementById('heartsContainer');
+    function makeHeart(){
+      const el = document.createElement('div');
+      el.className = 'heart-float';
+      const size = 24 + Math.random()*36;
+      el.style.left = (10 + Math.random()*80) + '%';
+      el.style.top = (60 + Math.random()*30) + '%';
+      el.style.opacity = Math.random()*0.6 + 0.4;
+      el.innerHTML = `<svg class="heart-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-7-4.35-9-9a6 6 0 0 1 11-3 6 6 0 0 1 11 3c-2 4.65-9 9-9 9z" fill="${encodeURIComponent('#ff6b81')}"/></svg>`;
+      heartsContainer.appendChild(el);
+      el.animate([
+        { transform: `translateY(0) scale(0.6)`, opacity: el.style.opacity },
+        { transform: `translateY(-180px) scale(1)`, opacity: 0 }
+      ], { duration: 4500 + Math.random()*3500, easing: 'ease-out'}).onfinish = ()=> el.remove();
+    }
+    setInterval(makeHeart, 700);
+
+    // --- Modal handlers ---
+    const modal = document.getElementById('modal');
+    document.getElementById('openSurprise').addEventListener('click', ()=> modal.classList.add('open'));
+    document.getElementById('closeModal').addEventListener('click', ()=> modal.classList.remove('open'));
+    document.getElementById('closeModal2').addEventListener('click', ()=> modal.classList.remove('open'));
+
+    // --- Download bilhete ---
+    document.getElementById('downloadNote').addEventListener('click', ()=>{
+      const text = document.querySelector('textarea').value;
+      const blob = new Blob([text],{type:'text/plain;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bilhete-para-voce.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    // --- photo replace (open file picker) ---
+    document.getElementById('photoArea').addEventListener('click', ()=>{
+      const input = document.createElement('input');
+      input.type = 'file'; input.accept = 'image/*';
+      input.onchange = e => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const img = document.querySelector('#photoArea img');
+        const reader = new FileReader();
+        reader.onload = ev => img.src = ev.target.result;
+        reader.readAsDataURL(file);
+      };
+      input.click();
+    });
+
+    // --- Play a gentle melody using WebAudio API (no external file) ---
+    let audioCtx, oscillator, isPlaying=false;
+    document.getElementById('playMusic').addEventListener('click', ()=>{
+      if(!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if(!isPlaying){
+        // create a soft arpeggio
+        const notes = [440, 554.37, 659.25, 880];
+        const now = audioCtx.currentTime;
+        notes.forEach((freq,i)=>{
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          g.gain.value = 0.0001;
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + i*0.18);
+          g.gain.linearRampToValueAtTime(0.08, now + i*0.18 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.18 + 1.8);
+          o.stop(now + i*0.18 + 1.8);
+        });
+        isPlaying = true;
+        setTimeout(()=> isPlaying=false, 2200);
+      }
+    });
+
+    // Accessibility: close modal with Esc
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') modal.classList.remove('open'); });
+
+  </script>
+</body>
+</html>
